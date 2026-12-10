@@ -35,6 +35,9 @@ public abstract class ServerGamePacketListenerImplMixin {
   @Shadow
   public ServerPlayer player;
 
+  @Shadow
+  public abstract void ackBlockChangesUpTo(int sequence);
+
   @Unique
   private int displayshelves$placedSequence;
   @Unique
@@ -68,17 +71,19 @@ public abstract class ServerGamePacketListenerImplMixin {
     return result;
   }
 
+  // hooked before the ack: NeoForge 26.1/26.2 write the ack field instead of calling ackBlockChangesUpTo
   @Inject(
       method = "handleUseItemOn", at = @At(
       value = "INVOKE",
-      target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;ackBlockChangesUpTo(I)V",
-      shift = At.Shift.AFTER
+      target = "Lnet/minecraft/network/protocol/game/ServerboundUseItemOnPacket;sequence()I",
+      ordinal = 0
   ), cancellable = true
   )
   private void dropOffHandFollowUp(ServerboundUseItemOnPacket packet, CallbackInfo ci) {
     if (packet.hand() != InteractionHand.OFF_HAND || !this.displayshelves$isFollowUp(packet.sequence())) {
       return;
     }
+    this.ackBlockChangesUpTo(packet.sequence());
     BlockHitResult hit = packet.hitResult();
     ServerLevel level = this.player.level();
     this.player.connection.send(new ClientboundBlockUpdatePacket(level, hit.getBlockPos()));
@@ -92,12 +97,13 @@ public abstract class ServerGamePacketListenerImplMixin {
   @Inject(
       method = "handleUseItem", at = @At(
       value = "INVOKE",
-      target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;ackBlockChangesUpTo(I)V",
-      shift = At.Shift.AFTER
+      target = "Lnet/minecraft/network/protocol/game/ServerboundUseItemPacket;sequence()I",
+      ordinal = 0
   ), cancellable = true
   )
   private void dropUseFollowUp(ServerboundUseItemPacket packet, CallbackInfo ci) {
     if (this.displayshelves$isFollowUp(packet.sequence())) {
+      this.ackBlockChangesUpTo(packet.sequence());
       this.player.containerMenu.sendAllDataToRemote();
       ci.cancel();
     }
