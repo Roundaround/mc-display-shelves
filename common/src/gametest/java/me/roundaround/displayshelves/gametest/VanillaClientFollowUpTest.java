@@ -25,19 +25,18 @@ import static me.roundaround.displayshelves.gametest.ShelfTestSupport.check;
  */
 @ClientGameTest
 public class VanillaClientFollowUpTest implements ClientTest {
-  private static final BlockPos SHELF = new BlockPos(0, 65, 0);
 
   @Override
   public void runTest(ClientTestContext context) {
     try (ClientWorld world = context.worldBuilder().survival().stopTime(true).create()) {
-      world.setBlock(SHELF, "minecraft:oak_shelf[facing=south]");
-      world.teleport(0.5, 65.0, 3.5);
-      world.lookAt(SHELF);
+      BlockPos shelf = world.playerBlockPos().north(2).above();
+      world.setBlock(shelf, "minecraft:oak_shelf[facing=south]");
+      world.lookAt(shelf);
       context.waitTicks(2);
 
       world.setMainHandItem("minecraft:snowball", 16);
       world.setOffHandItem("minecraft:dirt", 8);
-      BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(SHELF), Direction.SOUTH, SHELF, false);
+      BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(shelf), Direction.SOUTH, shelf, false);
       sneaking(context, world, () -> context.runOnClient((mc) -> {
         // the packets a vanilla client sends for one sneak-click, in order
         mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
@@ -47,14 +46,14 @@ public class VanillaClientFollowUpTest implements ClientTest {
       }));
       world.settle();
 
-      List<ItemStack> items = world.containerSnapshot(SHELF);
+      List<ItemStack> items = world.containerSnapshot(shelf);
       check(items.get(1).is(Items.SNOWBALL) && items.get(1).getCount() == 1,
           "the sneak-click should put a single snowball on the shelf, found " + items);
       check(world.getStat(Stats.ITEM_USED.get(Items.SNOWBALL)) == 0, "the follow-up use should not throw a snowball");
       check(world.computeOnServerPlayer((player) -> player.getMainHandItem().getCount()) == 15,
           "only the snowball on the shelf should leave the hand");
       check(world.getStat(Stats.ITEM_USED.get(Items.DIRT)) == 0, "the off hand's follow-up should not place dirt");
-      check(world.computeOnServerPlayer((player) -> player.level().getBlockState(SHELF.south()).isAir()),
+      check(world.computeOnServerPlayer((player) -> player.level().getBlockState(shelf.south()).isAir()),
           "the off hand's follow-up should not place dirt in front of the shelf");
       check(world.computeOnServerPlayer((player) -> player.getOffhandItem().getCount()) == 8,
           "the off hand should keep its dirt");
