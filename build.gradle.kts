@@ -29,7 +29,7 @@ allay {
 
   release {
     versionType.set("release")
-    minecraftVersions("26.3")
+    minecraftVersions("26.2")
     changelogDir.set(file("changelogs"))
   }
 }

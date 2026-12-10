@@ -65,7 +65,7 @@ public abstract class ServerGamePacketListenerImplMixin {
     boolean placeOne = player.isSecondaryUseActive() && ShelfClicks.sneakReachesShelf(level, player, hand, hit);
     InteractionResult result = original.call(gameMode, player, level, stack, hand, hit);
     if (placeOne && result.consumesAction()) {
-      this.displayshelves$placedSequence = packet.sequence();
+      this.displayshelves$placedSequence = packet.getSequence();
       this.displayshelves$placedTick = player.level().getServer().getTickCount();
     }
     return result;
@@ -75,16 +75,16 @@ public abstract class ServerGamePacketListenerImplMixin {
   @Inject(
       method = "handleUseItemOn", at = @At(
       value = "INVOKE",
-      target = "Lnet/minecraft/network/protocol/game/ServerboundUseItemOnPacket;sequence()I",
+      target = "Lnet/minecraft/network/protocol/game/ServerboundUseItemOnPacket;getSequence()I",
       ordinal = 0
   ), cancellable = true
   )
   private void dropOffHandFollowUp(ServerboundUseItemOnPacket packet, CallbackInfo ci) {
-    if (packet.hand() != InteractionHand.OFF_HAND || !this.displayshelves$isFollowUp(packet.sequence())) {
+    if (packet.getHand() != InteractionHand.OFF_HAND || !this.displayshelves$isFollowUp(packet.getSequence())) {
       return;
     }
-    this.ackBlockChangesUpTo(packet.sequence());
-    BlockHitResult hit = packet.hitResult();
+    this.ackBlockChangesUpTo(packet.getSequence());
+    BlockHitResult hit = packet.getHitResult();
     ServerLevel level = this.player.level();
     this.player.connection.send(new ClientboundBlockUpdatePacket(level, hit.getBlockPos()));
     this.player.connection.send(new ClientboundBlockUpdatePacket(
@@ -97,13 +97,13 @@ public abstract class ServerGamePacketListenerImplMixin {
   @Inject(
       method = "handleUseItem", at = @At(
       value = "INVOKE",
-      target = "Lnet/minecraft/network/protocol/game/ServerboundUseItemPacket;sequence()I",
+      target = "Lnet/minecraft/network/protocol/game/ServerboundUseItemPacket;getSequence()I",
       ordinal = 0
   ), cancellable = true
   )
   private void dropUseFollowUp(ServerboundUseItemPacket packet, CallbackInfo ci) {
-    if (this.displayshelves$isFollowUp(packet.sequence())) {
-      this.ackBlockChangesUpTo(packet.sequence());
+    if (this.displayshelves$isFollowUp(packet.getSequence())) {
+      this.ackBlockChangesUpTo(packet.getSequence());
       this.player.containerMenu.sendAllDataToRemote();
       ci.cancel();
     }

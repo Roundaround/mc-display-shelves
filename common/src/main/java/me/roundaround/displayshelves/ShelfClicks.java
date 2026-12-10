@@ -6,7 +6,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -90,7 +89,7 @@ public final class ShelfClicks {
 
     ItemStack previous = shelf.swapItemNoUpdate(slot, held.consumeAndReturn(1, player));
     if (!previous.isEmpty()) {
-      player.getInventory().placeItemBackInInventory(previous, Prediction.SERVER_ONLY);
+      player.getInventory().placeItemBackInInventory(previous);
     }
     shelf.setChanged(GameEvent.ITEM_INTERACT_FINISH);
     level.playSound(
@@ -115,8 +114,7 @@ public final class ShelfClicks {
     shelf.displayshelves$setSealed(true);
     player.awardStat(Stats.ITEM_USED.get(held.getItem()));
     held.consume(1, player);
-    level.levelEvent(null, LevelEvent.PARTICLES_WAX_ON, pos, 0);
-    level.playSound(null, pos, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 1f, 1f);
+    level.levelEvent(null, LevelEvent.PARTICLES_AND_SOUND_WAX_ON, pos, 0);
     level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, state));
     return InteractionResult.SUCCESS_SERVER;
   }
@@ -132,7 +130,7 @@ public final class ShelfClicks {
     shelf.displayshelves$setSealed(false);
     held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
     level.levelEvent(null, LevelEvent.PARTICLES_WAX_OFF, pos, 0);
-    level.playSound(null, pos, SoundEvents.AXE_WAX_OFF.value(), SoundSource.BLOCKS, 1f, 1f);
+    level.playSound(null, pos, SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1f, 1f);
     level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, state));
     return InteractionResult.SUCCESS_SERVER;
   }
