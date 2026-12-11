@@ -10,6 +10,7 @@ allay {
   homepage.set("https://modrinth.com/mod/display-shelves")
   repository.set("https://github.com/Roundaround/mc-display-shelves")
   issues.set("https://github.com/Roundaround/mc-display-shelves/issues")
+  logoFile.set("assets/displayshelves/banner.png")
   requiredSide.set("server")
 
   gametest {
