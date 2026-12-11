@@ -1,3 +1,5 @@
+![Display Shelves](https://raw.githubusercontent.com/Roundaround/mc-display-shelves/main/assets/displayshelves-title-round.png)
+
 Shelves are great for showing things off, but a click puts your whole stack on display. Display Shelves adds two small touches:
 
 - **Sneak and use** an item on a shelf to put just **one** of it on the slot you click. Whatever was there goes back to your inventory.
@@ -12,7 +14,7 @@ On a multiplayer server, only the server needs Display Shelves. Players can join
 ## Links
 
 <!-- modrinth:only -->
-[Source on GitHub](https://github.com/Roundaround/mc-display-shelves) · [Report an issue](https://github.com/Roundaround/mc-display-shelves/issues)
+Also on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/display-shelves) · [Source on GitHub](https://github.com/Roundaround/mc-display-shelves) · [Report an issue](https://github.com/Roundaround/mc-display-shelves/issues)
 <!-- /modrinth:only -->
 <!-- curseforge:only -->
 Also on [Modrinth](https://modrinth.com/mod/display-shelves) · [Source on GitHub](https://github.com/Roundaround/mc-display-shelves) · [Report an issue](https://github.com/Roundaround/mc-display-shelves/issues)

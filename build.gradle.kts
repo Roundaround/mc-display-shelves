@@ -23,6 +23,10 @@ allay {
     projectId.set("display-shelves")
   }
 
+  curseforge {
+    projectId.set(1867778)
+  }
+
   release {
     versionType.set("release")
     minecraftVersions("26.3")
